@@ -1,0 +1,8 @@
+{
+  "name": "The Meat Bros",
+  "description": "Official NFC & QR link hub for The Meat Bros — Dry-Aged Tomahawk & Premium Beef Cuts in Puncak Alam & PJ, with nationwide cold-chain delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
