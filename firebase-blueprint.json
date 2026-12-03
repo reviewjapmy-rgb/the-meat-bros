@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "WeeklyBatchInventory": {
+      "title": "Weekly Batch Inventory",
+      "description": "Public storefront weekly steak batch metadata and per-cut remaining slab counts updated by the store admin.",
+      "type": "object",
+      "properties": {
+        "breed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Current cattle breed for the weekly batch (e.g., Charolais, Wagyu, Brahman)."
+        },
+        "dryAgedDays": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Dry-ageing duration label (e.g., 21–28 Days)."
+        },
+        "pricePerKg": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Current batch headline price per kilogram (e.g., RM125/kg)."
+        },
+        "approxWeight": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Approximate cut weight range (e.g., 500g – 1.2kg+)."
+        },
+        "weeklyDropDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Next or current weekly drop announcement shown on the storefront (e.g., Fresh Drop: Friday, 4 Dec)."
+        },
+        "tomahawkStock": {
+          "type": "integer",
+          "description": "Remaining slabs for Dry-Aged Tomahawk (0 to 999)."
+        },
+        "ribeyeStock": {
+          "type": "integer",
+          "description": "Remaining slabs for Premium Ribeye (0 to 999)."
+        },
+        "striploinStock": {
+          "type": "integer",
+          "description": "Remaining slabs for Prime Striploin (0 to 999)."
+        },
+        "tboneStock": {
+          "type": "integer",
+          "description": "Remaining slabs for Classic T-Bone (0 to 999)."
+        },
+        "brisketStock": {
+          "type": "integer",
+          "description": "Remaining slabs for Beef Brisket (0 to 999)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last published inventory update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin who published the update."
+        }
+      },
+      "required": [
+        "breed",
+        "dryAgedDays",
+        "pricePerKg",
+        "approxWeight",
+        "weeklyDropDate",
+        "tomahawkStock",
+        "ribeyeStock",
+        "striploinStock",
+        "tboneStock",
+        "brisketStock",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Authorized admin UID registry granting inventory write permissions.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Admin role marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/inventory/{batchId}": {
+      "schema": {
+        "$ref": "#/entities/WeeklyBatchInventory"
+      },
+      "description": "Publicly readable live weekly batch inventory document (batchId = 'weekly-batch'), writable exclusively by verified admins."
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Admin role lookup documents, readable only by the matching authenticated user or an existing admin; client writes forbidden."
+    }
+  }
+}

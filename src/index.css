@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --canvas-bg: #f7f7f8;
+    --brand-light: #c6221b;
+    --brand-mid: #9b1414;
+    --brand-dark: #6d0c0c;
+    --obsidian-light: #1e1e20;
+    --obsidian-mid: #141416;
+    --obsidian-dark: #0e0e10;
+    font-family:
+      "Plus Jakarta Sans",
+      -apple-system,
+      BlinkMacSystemFont,
+      "SF Pro Display",
+      "SF Pro Text",
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /*
+   * IMPORTANT: Never set overflow-x: hidden or overscroll-behavior-y: none
+   * on html/body (prevents Samsung mobile browser scroll freeze).
+   * overflow-x-clip is applied only on the outer React page wrapper.
+   */
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--canvas-bg);
+    color: #141416;
+  }
+}
+
+.hub-canvas-grid {
+  background-color: #f7f7f8;
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: top center;
+}
+
+.hub-hero-gradient {
+  background-color: #9b1414;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(155deg, #c6221b 0%, #9b1414 52%, #6d0c0c 100%);
+  background-size:
+    56px 56px,
+    56px 56px,
+    100% 100%;
+  background-position:
+    top center,
+    top center,
+    0 0;
+}
+
+.hub-brand-gradient {
+  background: linear-gradient(145deg, #c6221b 0%, #9b1414 52%, #6d0c0c 100%);
+}
+
+.hub-obsidian-gradient {
+  background: linear-gradient(155deg, #1e1e20 0%, #141416 54%, #0e0e10 100%);
+}
+
+.hub-gloss-btn-light {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 6px 16px rgba(14, 14, 16, 0.22);
+}
+
+.hub-gloss-btn-dark {
+  background: linear-gradient(180deg, #2b2b2f 0%, #141416 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 14px rgba(14, 14, 16, 0.16);
+}
+
+.hub-gloss-btn-brand {
+  background: linear-gradient(180deg, #d12a22 0%, #8f1212 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    0 6px 16px rgba(109, 12, 12, 0.35);
+}
+
+.hub-safe-pad {
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+@keyframes hubFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hubSheetUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hubToastIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-hub-fade {
+  animation: hubFadeUp 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hub-delay-1 {
+  animation-delay: 60ms;
+}
+
+.animate-hub-delay-2 {
+  animation-delay: 130ms;
+}
+
+.animate-hub-delay-3 {
+  animation-delay: 200ms;
+}
+
+.animate-hub-delay-4 {
+  animation-delay: 260ms;
+}
+
+.animate-hub-sheet {
+  animation: hubSheetUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hub-toast {
+  animation: hubToastIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes reviewSheen {
+  0%,
+  55% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  88% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes reviewGlowPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.995);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.01);
+  }
+}
+
+.hub-review-bubble {
+  background: linear-gradient(135deg, #fffdf4 0%, #fef3c7 52%, #fffbeb 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px rgba(245, 158, 11, 0.22);
+}
+
+.hub-review-sheen {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.78) 50%,
+    transparent 100%
+  );
+  animation: reviewSheen 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hub-review-halo {
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28), 0 0 18px rgba(251, 191, 36, 0.35);
+  animation: reviewGlowPulse 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hub-fade,
+  .animate-hub-sheet,
+  .animate-hub-toast,
+  .hub-review-sheen,
+  .hub-review-halo {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .hub-review-sheen {
+    opacity: 0 !important;
+  }
+}

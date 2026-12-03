@@ -1,0 +1,138 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Default-Deny Global Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'skyepie721@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStockCount(val) {
+      return val is int && val >= 0 && val <= 999;
+    }
+
+    function isValidBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validation Blueprint mirroring firebase-blueprint.json verbatim
+    function isValidWeeklyBatchInventory(data) {
+      return data.keys().hasAll([
+          'breed',
+          'dryAgedDays',
+          'pricePerKg',
+          'approxWeight',
+          'weeklyDropDate',
+          'tomahawkStock',
+          'ribeyeStock',
+          'striploinStock',
+          'tboneStock',
+          'brisketStock',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'breed',
+          'dryAgedDays',
+          'pricePerKg',
+          'approxWeight',
+          'weeklyDropDate',
+          'tomahawkStock',
+          'ribeyeStock',
+          'striploinStock',
+          'tboneStock',
+          'brisketStock',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isValidBoundedString(data.breed, 1, 60) &&
+        isValidBoundedString(data.dryAgedDays, 1, 40) &&
+        isValidBoundedString(data.pricePerKg, 1, 40) &&
+        isValidBoundedString(data.approxWeight, 1, 40) &&
+        isValidBoundedString(data.weeklyDropDate, 1, 80) &&
+        isValidStockCount(data.tomahawkStock) &&
+        isValidStockCount(data.ribeyeStock) &&
+        isValidStockCount(data.striploinStock) &&
+        isValidStockCount(data.tboneStock) &&
+        isValidStockCount(data.brisketStock) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time &&
+        isValidId(data.updatedBy) &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    // Collection 1: Public Storefront Weekly Batch Inventory (zero PII)
+    match /inventory/{batchId} {
+      allow get: if isValidId(batchId) && batchId == 'weekly-batch';
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(batchId) &&
+        batchId == 'weekly-batch' &&
+        isValidWeeklyBatchInventory(incoming()) &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(batchId) &&
+        batchId == 'weekly-batch' &&
+        isValidWeeklyBatchInventory(incoming()) &&
+        (
+          isAdmin() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'breed',
+            'dryAgedDays',
+            'pricePerKg',
+            'approxWeight',
+            'weeklyDropDate',
+            'tomahawkStock',
+            'ribeyeStock',
+            'striploinStock',
+            'tboneStock',
+            'brisketStock',
+            'updatedAt',
+            'updatedBy'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // Collection 2: Admin Role Registry (read own status or by admin; zero client writes)
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (
+        request.auth.uid == uid || isAdmin()
+      );
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
